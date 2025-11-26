@@ -1,0 +1,22 @@
+{
+  "name": "yementi-admin",
+  "version": "1.0.0",
+  "description": "YemenTI Admin Panel for managing activation codes and users",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx live-server ."
+  },
+  "keywords": [
+    "yementi",
+    "admin",
+    "activation-codes",
+    "management"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.0.0",
+    "live-server": "^1.2.2"
+  }
+}

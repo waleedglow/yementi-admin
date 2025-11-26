@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YemenTI - إدارة الأكواد والمستخدمين</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- الشريط العلوي -->
+        <header class="header">
+            <h1>YemenTI - نظام الإدارة</h1>
+            <div class="user-info">
+                <span id="userEmail">مسؤول النظام</span>
+                <button id="logoutBtn" class="btn btn-secondary">تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <!-- إحصائيات سريعة -->
+        <section class="stats">
+            <div class="stat-card">
+                <h3>الأكواد المتاحة</h3>
+                <span id="availableCodes" class="stat-number">0</span>
+            </div>
+            <div class="stat-card">
+                <h3>الأكواد المستخدمة</h3>
+                <span id="usedCodes" class="stat-number">0</span>
+            </div>
+            <div class="stat-card">
+                <h3>المستخدمين النشطين</h3>
+                <span id="activeUsers" class="stat-number">0</span>
+            </div>
+            <div class="stat-card">
+                <h3>إجمالي الإيرادات</h3>
+                <span id="totalRevenue" class="stat-number">0 ريال</span>
+            </div>
+        </section>
+
+        <!-- أقسام الإدارة -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="codes">إدارة الأكواد</button>
+            <button class="tab-btn" data-tab="users">إدارة المستخدمين</button>
+            <button class="tab-btn" data-tab="generate">توليد أكواد</button>
+        </div>
+
+        <!-- قسم إدارة الأكواد -->
+        <div id="codes" class="tab-content active">
+            <div class="section-header">
+                <h2>إدارة أكواد التفعيل</h2>
+                <div class="filters">
+                    <select id="statusFilter">
+                        <option value="">جميع الحالات</option>
+                        <option value="available">متاحة</option>
+                        <option value="used">مستخدمة</option>
+                        <option value="expired">منتهية</option>
+                    </select>
+                    <input type="text" id="searchCode" placeholder="بحث بالكود...">
+                    <button id="refreshCodes" class="btn btn-primary">تحديث</button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="codesTable">
+                    <thead>
+                        <tr>
+                            <th>الكود</th>
+                            <th>نوع الاشتراك</th>
+                            <th>السعر</th>
+                            <th>المدة</th>
+                            <th>الحالة</th>
+                            <th>تاريخ الإنشاء</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="codesTableBody">
+                        <!-- سيتم تعبئته بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- قسم إدارة المستخدمين -->
+        <div id="users" class="tab-content">
+            <div class="section-header">
+                <h2>إدارة المستخدمين</h2>
+            </div>
+            <div class="table-container">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>معرف الجهاز</th>
+                            <th>كود التفعيل</th>
+                            <th>نوع الاشتراك</th>
+                            <th>تاريخ البدء</th>
+                            <th>تاريخ الانتهاء</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- سيتم تعبئته بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- قسم توليد الأكواد -->
+        <div id="generate" class="tab-content">
+            <div class="section-header">
+                <h2>توليد أكواد جديدة</h2>
+            </div>
+            
+            <div class="generation-form">
+                <div class="form-group">
+                    <label for="planType">نوع الاشتراك:</label>
+                    <select id="planType" class="form-control">
+                        <option value="trial">تجريبي (7 أيام)</option>
+                        <option value="monthly">شهري (30 يوم)</option>
+                        <option value="yearly">سنوي (365 يوم)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="codePrice">السعر (ريال يمني):</label>
+                    <input type="number" id="codePrice" class="form-control" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="codeQuantity">عدد الأكواد:</label>
+                    <input type="number" id="codeQuantity" class="form-control" value="1" min="1" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="codeNotes">ملاحظات (اختياري):</label>
+                    <textarea id="codeNotes" class="form-control" rows="3"></textarea>
+                </div>
+
+                <button id="generateCodes" class="btn btn-success">توليد الأكواد</button>
+            </div>
+
+            <!-- نتائج التوليد -->
+            <div id="generationResults" class="results-container" style="display: none;">
+                <h3>الأكواد المولدة:</h3>
+                <div id="generatedCodesList" class="codes-list"></div>
+                <button id="copyCodes" class="btn btn-primary">نسخ جميع الأكواد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحميل -->
+    <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>جاري التحميل...</p>
+    </div>
+
+    <!-- الرسائل -->
+    <div id="message" class="message" style="display: none;"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
